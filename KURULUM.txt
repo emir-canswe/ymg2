@@ -1,0 +1,48 @@
+================================================================================
+GitHub + Jenkins + Docker CI/CD — Kurulum (özet)
+================================================================================
+
+ÖN KOŞULLAR
+-----------
+- JDK 17, Maven, Docker Desktop (açık), Jenkins (bilgisayarda kurulu)
+- Jenkins kullanıcısının Docker'a erişebilmesi (Windows’ta servis kullanıcısı
+  için Docker Desktop ayarları / pipe paylaşımı gerekebilir)
+
+1) İLK DERLEME (Jenkins dışında test)
+-------------------------------------
+   Proje klasöründe:
+   mvn clean package -DskipTests
+   docker build -t ymg2-cicd-demo:latest .
+   docker run --rm -p 8080:8080 ymg2-cicd-demo:latest
+   Tarayıcı: http://localhost:8080/
+
+2) GITHUB
+---------
+   - Bu klasörü git repo yapın: git init
+   - GitHub’da yeni repo oluşturun, remote ekleyin, push atın.
+
+3) JENKINS İŞİ (Pipeline)
+-------------------------
+   - Yeni Item > Pipeline > ad verin > OK
+   - Pipeline bölümünde: Definition = "Pipeline script from SCM"
+   - SCM = Git, repo URL’nizi girin
+   - Script Path = Jenkinsfile
+   - Kaydedin; bir kez "Build Now" ile deneyin.
+
+4) HER PUSH’TA OTOMATİK TETİKLEME
+----------------------------------
+   GitHub repo > Settings > Webhooks > Add webhook
+   - Payload URL: http://SIZIN_JENKINS_ADRESI/github-webhook/
+     (Jenkins’te GitHub plugin ile entegre job kullanıyorsanız plugin talimatına uyun.)
+   - Content type: application/json
+   - Events: Just the push event
+
+   Alternatif: Jenkins job içinde "Build Triggers" > "Poll SCM" ile örn. H/5 * * * *
+   (her 5 dakikada kontrol; webhook tercihtir.)
+
+5) LINUX JENKINS AJANI
+----------------------
+   Jenkinsfile içindeki "bat" satırlarını "sh" ile değiştirin; Docker/Maven
+   komutları aynı mantıkta çalışır.
+
+================================================================================
